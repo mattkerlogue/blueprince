@@ -1,0 +1,6 @@
+# Stargazing
+
+:::{.callout-warning}
+## Spoiler Warning
+This page discusses gameplay mechanics from the game *Blue Prince*.
+:::

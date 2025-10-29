@@ -1,0 +1,30 @@
+project:
+  type: book
+
+book:
+  title: "A BlueR Prince"
+  author: "Matt Kerlogue"
+  date: "2025-10-29"
+  cover-image: images/blueprince_keyart_r.png
+  cover-image-alt: |
+    Promotional artwork for the Blue Prince game showing a series rooms
+    connected by adjoining doorways, in the middle distance the main character
+    is approaching a doorway lit with bright white light. The logo for the R
+    language is superimposed over the game logo.
+  chapters:
+    - index.qmd
+    - pictures.qmd
+    - dates.qmd
+    - dartboard.qmd
+    - stars.qmd
+  navbar:
+    background: primary
+    search: true
+
+format:
+  html:
+    theme:
+      - default
+      - brand
+    df-print: paged
+    number-sections: false

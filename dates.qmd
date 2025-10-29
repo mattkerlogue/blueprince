@@ -1,0 +1,37 @@
+# Date calculations
+
+:::{.callout-warning}
+## Spoiler Warning
+This page discusses gameplay mechanics from the game *Blue Prince*.
+:::
+
+Each round of *Blue Prince* takes place over the course of a single day. While
+*Blue Prince* is set in an alternate reality that reality has many similarities,
+including sharing our calendar.
+
+Within the game your main way of tracking the passage of time is a days
+counter, however there are times when you encounter actual calendar dates, this
+means you need to be able to translate between day counts. We can do this in
+R with two single lines of code.
+
+Eventually as you draft different rooms you'll learn that your first day in the
+house is 7 November 1993. To calculate the actual date a day of game play is
+occurring on we can add the day count to 6 November 1993. To work out what day
+of playing a specific date will fall on we can simply subtract one date from
+the other.
+
+```{r, date_functions}
+day_to_date <- function(d) {
+    as.Date("1993-11-06") + d
+}
+
+date_to_day <- function(d) {
+  as.numeric(as.Date(d) - as.Date("1993-11-06"))
+}
+
+day_to_date(15)
+
+date_to_day("1993-12-25")
+```
+
+

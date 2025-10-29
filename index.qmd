@@ -1,0 +1,99 @@
+# Introduction {.unnumbered}
+
+This web-book demonstrates how to solve various puzzles and gameplay mechanics
+in the game [*Blue Prince*](https://www.blueprincegame.com) using the
+[R](https://www.r-project.org) programming language. The book itself is
+written using [Quarto](http://quarto.org).
+
+*Blue Prince* is a rogue-like[^roguelike] puzzle game developed by
+[Dogubomb](http://www.dogubomb.com/) and published by
+[Raw Fury](https://rawfury.com). It was released for PC, PlayStation 5 and Xbox
+on 10 April 2025, and for macOS was released on 29 September 2025.
+
+## Contents
+
+The following gameplay mechanics/puzzles are covered in this book:
+
+* [Picture decoding](pictures.qmd) - code to decode the hidden messages in
+  the pictures/paintings hung on the walls of the mansion's rooms.
+* [Date calculation](dates.qmd) - code to work out dates in the in-game
+  calendar.
+* [Dartboard maths](dartboard.qmd) - code to solve the maths problems involved
+  in the dartboard puzzle.
+* [Star schedule](stars.qmd) - code to show what stars you'll see from the
+  telescope in the *Observatory*.
+* [Launder your currency](laundry.qmd) - code to work the currency exchange in
+  the *Laundry Room*.
+
+## Inspiration and about this book
+
+When *Blue Prince* was first released in April several YouTube/Twitch streamers
+that I follow played it and despite not being able to play it myself (since I'm
+a Mac and Nintendo Switch user) I became hooked on following their progress.
+
+* Tyler aka [Aliensrock](https://www.youtube.com/@Aliensrock/)
+  ([Blue Prince playlist](https://www.youtube.com/playlist?list=PLIwiAebpd5CJlpO2VPGjdUa5uzgywpULW))
+* Jacob Andrews and Julia Lepetit aka the
+  [Secret Sleepover Society](https://www.youtube.com/@SecretSleepoverSociety)
+  ([Blue Prince playlist](https://www.youtube.com/playlist?list=PL3Z2wsRyjJIwr1Saw-ReW5OAeFjFiK3yd))
+* [Keith Ballard](https://www.youtube.com/user/SebastianSB)
+  ([Blue Prince playlist](https://www.youtube.com/playlist?list=PL5dr1EHvfwpNOdRt6Ei5fgcZYLIczP7sp))
+
+A macOS version of *Blue Prince* was finally released almost six months later,
+at the end of September 2025. While I've already watched four different people
+play the game, and so know much of the game's lore and many of the 'secrets'
+or advanced mechanics you don't encounter until late in your game play, I still
+felt compelled to play the game myself.
+
+Both in watching others play the game and in my own initial playing it's clear
+that many of the puzzles and gameplay mechanics can be solved programmatically.
+So why not show how to do this using my favourite programming language, R,
+which while ostensibly a language for statistics and data science has been
+used by some as a game engine[^r].
+
+This book will not show you how to play/solve *Blue Prince*, for that there are
+many other sources which you can find for yourself. The aim of this book is to
+show how the R programming language can be used to solve some of the puzzles
+and aspects of the gameplay involved in *Blue Prince*, however there are many
+features that are not suitable for solving 'programmatically'.
+
+While I'll try not to give any deep spoilers the content of this book is going
+to give away key gameplay mechanisms, so it's not recommended if you're keen to
+play the game blind/fresh yourself. My own gameplay has been difficult in this
+regard since I'm already aware of many things like the overarching narrative,
+locations, mechanisms, passwords/codes, etc.
+
+## About the game
+
+The premise of *Blue Prince* is that you have inherited your uncle's property,
+the Estate of Mount Holly, a 45-room mansion house outside the town of
+Reddington. The only condition of your inheritance is to gain access the 46th
+room. The mansion's rooms are laid out in a 9x5 grid, each day you draft rooms
+to fill out the mansion's blueprint and make a path to the antechamber in the
+hope of gaining access to the 46th room.
+
+## Copyright and licensing
+
+*Blue Prince* is the copyright of [Dogubomb](http://www.dogubomb.com/). This
+site and book is in no way connected to Dogubomb and is not an official
+companion or licensed work.
+
+This site is published under the
+[CC-BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/) License,
+meaning you can re-use it for non-commerical purposes but you must also make
+any copy or derivative available under the same terms.
+
+[^roguelike]: A [rogue-like](https://en.wikipedia.org/wiki/Roguelike) is a
+procedurally generated game where each play through is different based on
+aspects of randomisation and/or a player choices. Blue Prince is arguably a
+'rouge-lite' since it includes aspects that can be permanently altered/updated
+by a player alongside the randomisation.
+
+[^r]: Matt Dray has curated a
+[list on Github](https://github.com/matt-dray/splendid-r-games) of games that
+are created in the R programming language, see also his accompanying blog post
+[*"R is a game engine, fight me"*](https://www.rostrum.blog/posts/2023-04-02-splendid-r-games/index.html#stats-only-1). One particularly great
+example is Mike Cheng's port of
+[*Another World*](https://coolbutuseless.github.io/2022/07/29/anotherworld-game-written-playable-in-r-with-nara-and-eventloop/)
+which he
+[demonstrated at rstudio::conf(2022)](https://www.youtube.com/watch?v=LPotWAJnE_s).

@@ -1,0 +1,29 @@
+color:
+  palette:
+    black: "#111111"
+    blue1: "#005A8D"
+    blue2: "#45B6F7"
+    white: "#F9F9F9"
+    white2: "#F7F7F7"
+    red: "#8B0002"
+  foreground: black
+  background: white2
+  primary: blue1
+  warning: red
+  danger: red
+
+typography:
+  fonts:
+    - family: Architects Daughter
+      source: google
+    - family: Sanchez
+      source: google
+    - family: Victor Mono
+      source: google
+
+  base: Sanchez
+  headings:
+    family: Architects Daughter
+    weight: 400
+    color: blue1
+  monospace: Victor Mono

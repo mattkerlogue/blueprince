@@ -1,0 +1,342 @@
+# Decoding picture clues
+
+:::{.callout-warning}
+## Spoiler Warning
+This page discusses gameplay mechanics from the game *Blue Prince*.
+:::
+
+The rooms of the Mount Holly Estate contain many pictures. Almost every room
+contains at least a pair of pictures. As you start to place rooms in different
+places you'll notice that these pairs of pictures doesn't stick with the room,
+but rather they stay in the same location in the 9x5 grid.
+
+Each pair of pictures can be decoded into individual words which are identical
+except for one letter, decoding all of these picture pairs reveals a crucial
+message that helps further your progress in the game. It's important to
+note though that a picture might have more than one keyword associated with it.
+
+## Collating the pictures and words
+
+The first step is to collate the pictures, I did this by creating a CSV file
+and updating it when I entered different rooms. Each row of the CSV represents
+a room, and for each room there is a column denoting its rank (i.e. row) and
+column[^rank] position within the grid, there are two columns to identify each
+of the pictures and two columns to record the suspected keyword for each
+picture. Since pictures are re-used for multiple words and I'm data scientist I
+wanted to keep track of both the pictures and the words separately.
+
+```{r}
+#| label: pictures_csv
+pictures <- readr::read_csv("pictures_partial.csv", show_col_types = FALSE)
+pictures
+```
+
+## Extracting the letters
+
+Now that we've collated the picture data, we need to work out how to find
+'extra' letter in each word. Let's use the example from the first room that
+you encounter, the Entrance Hall, amongst the various pictures in the room
+are drawings of two playing cards: the queen of diamonds and the ace of spades.
+The queen of diamonds is also a 'face' card, which is only one letter different
+from the word 'ace'. But how can we work this out programmatically?
+
+First we need to get each of the individual letters in the word, R's built-in
+`strsplit()` function can do the work:
+
+```{r}
+#| label: strsplit
+
+strsplit("face", character())
+```
+
+However this output is a touch messy for our ultimate purpose as it returns a
+list, so we can create a simple wrapper function to neaten the output
+
+```{r}
+#| label: split_word
+
+split_word <- function(word) {
+    unlist(strsplit(word, character()))
+}
+
+split_word("face")
+```
+
+Now we need to work out how to the contents of each word. An easy way to do
+this is to use R's built-in `%in%` function which allows us to compare whether
+items of one vector are contained inside another.
+
+```{r}
+#| label: comparison
+
+split_word("face") %in% split_word("ace")
+```
+
+If we invert this logical vector we get a handy lookup to identify the unique
+letter from the pair.
+
+```{r}
+#| label: lookup
+
+x <- split_word("face")
+y <- split_word("ace")
+
+x[!(x %in% y)]
+```
+
+Problem solved! Not quite, while most picture pairs use words without
+repeating letters a few of the picture pairs are based on comparisons where
+the longer word repeats and in one comparison there are two sets of duplicate
+letters. But in these situations a simple comparison of the letters in each
+word will fail. Consider the case of the words 'clock' and 'lock', all the
+individual letters in 'clock' appear in 'lock', and so the result of our
+comparison is an empty vector.
+
+```{r}
+#| label: lookup_fail
+
+x <- split_word("clock")
+y <- split_word("lock")
+
+x[!(x %in% y)]
+```
+
+To solve this we need to compare the frequencies of each letter. We can find
+the frequency count of each letter by using R's built-in `table()` function on
+our vectors of letters.
+
+```{r}
+#| label: freq_table
+
+table(split_word("clock"))
+table(split_word("lock"))
+```
+
+Helpfully `table()` automatically sorts the letters in alphabetical order,
+so we can very easily compare the two tables with each other.
+
+```{r}
+#| label: compare_freqs
+
+tbl_x <- table(split_word("clock"))
+tbl_y <- table(split_word("lock"))
+
+tbl_x != tbl_y
+```
+
+Wrapping this comparison in `which()` will return the index of the table
+entries that do not match, handily the vector it returns retains the names
+from the table, as a result we only need to further wrap this line in `names()`
+to extract the letter we're interested in.
+
+```{r}
+#| label: dup_letter
+
+which(tbl_x != tbl_y)
+
+names(which(tbl_x != tbl_y))
+```
+
+This method only works for tables which have the same dimensions (i.e. where
+both words have the same unique letters), if we try it with the 'face' and 'ace'
+example we'll get a warning message and output that we can't use to find which
+letter to decode from our input words.
+
+```{r}
+#| label: table_fail
+
+table(split_word("face") != split_word("ace"))
+
+```
+
+However, if we convert 'ace' to a factor with the letters from 'face' as its
+levels then the comparison will work since when `table()` is used on factors
+it will count all levels in the factor giving zeros if they're not present.
+
+```{r}
+#| label: factor_table
+
+table(factor(split_word("ace"), levels = split_word("face")))
+
+x <- split_word("face")
+y <- split_word("ace")
+
+tbl_x <- table(factor(x, levels = x))
+tbl_y <- table(factor(y, levels = x))
+
+names(which(tbl_x != tbl_y))
+```
+
+Now we can take our learning and put it into a function.
+
+```{r}
+#| label: compare_words
+
+compare_words <- function(word_1, word_2) {
+
+  # if either word is missing then return underscore
+  if (is.na(word_1) | is.na(word_2)) {
+    return("_")
+  }
+
+  if (word_1 == "" | word_2 == "") {
+    return("?")
+  }
+
+  # if either word is missing then return underscore
+  if (is.na(word_1) | is.na(word_2) | word_1 == "" | word_2 == "") {
+    return("_")
+  }
+
+  # split words into letters
+  x <- split_word(word_1)
+  y <- split_word(word_2)
+
+  # get the unique letters across both words
+  lvls <- sort(unique(c(x, y)))
+
+  # convert to factors
+  x <- factor(x, levels = lvls)
+  y <- factor(y, levels = lvls)
+
+  # find the extra letter
+  out <- names(which(table(x) != table(y)))
+
+  return(out)
+
+}
+```
+
+In creating a function I've added some further logic:
+
+* If either input word is missing then the function simply returns an
+  underscore (for reasons you'll see later) or a question mark (I'll later
+  process the CSV file input to differentiate between when a picture has been
+  identified but the word hasn't yet been confirmed). Arguably I should also
+  check the inputs are character vectors of length 1, but I'm using this for a
+  unique purpose so I don't really need to worry about error trapping beyond
+  handling `NAs`.
+* Defining the factor levels as the sorted set of unique letters from across
+  both words, this way you don't need to first find the longer word in the
+  case of words where the letter is in addition to the letters of the smaller
+  word.
+
+```{r}
+#| label: comparing_words
+
+compare_words("face", "ace")
+compare_words("clock", "lock")
+compare_words("face", NA)
+compare_words("clock", "")
+```
+
+## Deciphering the message
+
+Now that we've got a function for comparing words let's apply it to our
+pictures dataset. However, recall that I added a step in the function to return
+an underscore (`_`) if a word is missing. Early in the game play you might not
+have visited every location in the grid or you might not have worked out the
+word pairings. Providing a non-empty non-missing character in these cases helps
+us to better interpret the letters as a message as our gameplay evolves.
+
+First we can generate the letters for each room applying the `compare_words()`
+function to each row of the `pictures` dataset. Then we can use `paste0()` and
+`dplyr::summarise()` to concatenate the letters in each row in a new line of
+text. Within the game, rank 1 is displayed at the bottom of the mansion's
+blueprint while rank 9 is displayed at the top. To represent this in our output
+and to make sure just in case our CSV file has been jumbled up, before using
+`dplyr::summarise()` the rows of the `pictures` dataset are sorted using
+`dplyr::arrange()` so that ranks are in descending order and columns are in
+ascending order.
+
+```{r}
+#| label: early_message
+pictures |>
+  dplyr::mutate(
+    word_1 = dplyr::if_else(!is.na(picture_1) & is.na(word_1), "", word_1),
+    word_2 = dplyr::if_else(!is.na(picture_2) & is.na(word_2), "", word_2),
+    letter = purrr::map2_chr(.x = word_1, .y = word_2, .f = compare_words)
+  )
+
+pictures |>
+  dplyr::mutate(
+    word_1 = dplyr::if_else(!is.na(picture_1) & is.na(word_1), "", word_1),
+    word_2 = dplyr::if_else(!is.na(picture_2) & is.na(word_2), "", word_2),
+    letter = purrr::map2_chr(.x = word_1, .y = word_2, .f = compare_words)
+  ) |>
+  dplyr::arrange(-rank, col) |>
+  dplyr::summarise(
+    message = paste0(letter, collapse = ""), .by = rank
+  ) |>
+  dplyr::pull(message) |>
+  cat(sep = "\n")
+```
+
+:::{.callout-important collapse="true" appearance="simple"}
+## SPOILER: full picture puzzle decoded
+
+Applying this approach to our complete dataset of pictures within the house
+reveals a message that will help us with our gameplay.
+
+```{r}
+#| label: full_message
+pictures_full <- readr::read_csv("pictures.csv", show_col_types = FALSE)
+
+picture_message <- pictures_full |>
+  dplyr::mutate(
+    letter = purrr::map2_chr(.x = word_1, .y = word_2, .f = compare_words)
+  ) |>
+  dplyr::arrange(-rank, col) |>
+  dplyr::summarise(
+    message = paste0(letter, collapse = ""), .by = rank
+  ) |>
+  dplyr::pull(message) |>
+  paste0(collapse = " ") |>
+  gsub(pattern = "_", replacement = " ", x = _)
+```
+
+The message reads: `r htmltools::strong(picture_message)`, implying that the codes to crack the
+safes and gates around the estate can be interpreted as dates[^dates].
+
+:::
+
+## A picture paints a thousand words
+
+As mentioned, several of the pictures are re-used, in some cases to refer to
+different words. We can use our dataset of the pictures to explore this further.
+
+```{r}
+#| label: picture_stats
+pictures_full <- readr::read_csv("pictures.csv", show_col_types = FALSE)
+
+picture_words <- pictures_full |>
+  tidyr::pivot_longer(
+    cols = c(-rank, -col), names_to = "name", values_to = "value"
+  ) |>
+  dplyr::mutate(
+    pair_id = gsub("^.*(\\d)$", "\\1", name),
+    pair_id = as.integer(paste(rank, col, pair_id, sep = "")),
+    name = gsub("_\\d$", "", name)
+  ) |>
+  dplyr::select(pair_id, name, value) |>
+  tidyr::pivot_wider(names_from = name, values_from = value) |>
+  tidyr::drop_na()
+
+picture_words
+
+picture_words |> dplyr::count(picture, sort = TRUE)
+
+picture_words |> dplyr::count(word, sort = TRUE)
+
+picture_words |> dplyr::count(picture, word, sort = TRUE)
+```
+
+
+[^rank]: Although the chess reference 'rank' is used to refer to the horizontal
+rows of the mansion's grid there is no in-game term used to refer to columns,
+since 'file' (the chess term for columns) is obscure and could easily get
+confused with other uses of the word 'file' (especially in relation to
+statistical computing) I'll stick to columns.
+
+[^dates]: Frustratingly for a Brit, dates in *Blue Price* are in the North
+American `mm-dd` format.

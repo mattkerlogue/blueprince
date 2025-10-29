@@ -1,0 +1,46 @@
+rank, col, picture_1, picture_2, word_1, word_2
+1,1,flan,dunes,dessert,desert
+1,2,prayer,crowbar,pray,pry
+1,3,queen,ace,face,ace
+1,4,tree,clothespin,pine,pin
+1,5,stag,tag,stag,tag
+2,1,plane,plan,plane,plan
+2,2,staircase,stars,stairs,stars
+2,3,bride,bridge,bride,bridge
+2,4,bathtub,bat,bath,bat
+2,5,cart,car,cart,car
+3,1,bird,boat,crow,row
+3,2,cake stand,tie,tier,tie
+3,3,road,fishing rod,road,rod
+3,4,clock,padlock,clock,lock
+3,5,mountain,pea pod,peak,pea
+4,1,queen,car,card,car
+4,2,coat,cot,coat,cot
+4,3,stage,sage,stage,sage
+4,4,flame,tree,fire,fir
+4,5,dunes,ampersand,sand,and
+5,1,bathtub,test tube,tub,tube
+5,2,pilot,trees box,pilot,plot
+5,3,tiger,cake stand,tiger,tier
+5,4,chart,cart,chart,cart
+5,5,tent,tag,tent,ten
+6,1,wheat,rain cloud,grain,rain
+6,2,coastline,tag,coast,cost
+6,3,painting,plane,planet,plane
+6,4,stage,stag,stage,stag
+6,5,coastline,coat,coast,coat
+7,1,spine,tree,spine,pine
+7,2,clock,tie,time,tie
+7,3,beer,paint can,pint,paint
+7,4,flan,fan,flan,fan
+7,5,plane,window,plane,pane
+8,1,crate,chart,crate,rate
+8,2,boat,bat,boat,bat
+8,3,mansion,hosepipe,house,hose
+8,4,bird,crown,crow,crown
+8,5,sage,plan,plant,plan
+9,1,chief,chef,chief,chef
+9,2,plane,lamp,flight,light
+9,3,,,,
+9,4,wheat,flame,wheat,heat
+9,5,painting,box,create,crate

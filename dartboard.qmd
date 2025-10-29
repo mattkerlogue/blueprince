@@ -1,0 +1,134 @@
+# Dartboard maths
+
+:::{.callout-warning}
+## Spoiler Warning
+This page discusses gameplay mechanics from the game *Blue Prince*.
+:::
+
+The dartboard puzzle is perhaps the most interesting of the basic puzzles
+within *Blue Prince* and at first one of the most baffling to understand.
+Before encountering the puzzle itself most players will encounter a letter in
+the *guest bedroom* which refers to a mathematical puzzle in the billiards room
+that doesn't require you to know the rules of darts.
+
+Once you draft the billiards room you'll find a dartboard in one corner and if
+you can solve its puzzle you'll be rewarded with an item or two to help your
+current day's play-through. Over time the complexity of the puzzles you
+encounter increases.
+
+## Simple arithmetic
+
+In the world of *Blue Prince* simple arithmetic is denoted by the colour used
+to display a number:
+
+* [Blue]{.text-lblue} is used for addition
+* [Yellow]{.text-yellow} is used for subtraction
+* [Pink]{.text-pink} is used for multiplication
+* [Purple]{.text-purple} is used for division
+
+This can be deduced from the slightly cryptic markings on the panels beside
+the dartboard, brute forcing, or looking at a note in the *nook*. If you have
+drafted the *schoolhouse* then the grade two classroom materials teach a lesson
+on arithmetic.
+
+The dartboard puzzle lights up segments of a standard dartboard with these
+four different colours to show the calculation you need to solve. The order of
+operations for the dartboard works from ring closest to the bullseye outwards
+to the triple ring.
+
+Simply solve the calculation and press the corresponding number on the
+dartboard. Each puzzle will present you with a series of calculations and
+eventually reveal your reward.
+
+While R has built-in support for standard mathematic symbols, more than one
+segment in a ring can be coloured-in so it is better to make use of the
+`sum()` and `prod()` functions to run our arithmetic calculations.
+
+Our functions can also be designed with R's native pipe in mind so that we can
+easily write down a dartboard's puzzle as a chain of these colour-maths
+functions. Each function has two arguments, `x` and R's ambiguous catch-all
+dots (`...`) that allows the user to provide zero, one or more further
+arguments, using dots means the end user doesn't have to combine multiple
+numbers inside `c()` first.
+
+The `blue()` function simply passes both arguments into `sum()` to calculate
+the addition, while `yellow()` applies a negative to any numbers supplied in
+the dots. This is where it is important to remember the intention to use these
+functions in a chain, via the pipe (`|>`). The expected use of the `yellow()`
+function is that we will be passing it something from another calculation.
+Thankfully in most of the maths problems you encounter the first number in
+a sequence is blue. The `pink()` and `purple()` work similarly but pass their
+input to `prod()` instead and with `purple()` using the inverse of the
+arguments supplied as dots.
+
+```{r, arith}
+blue <- function(x = 0, ...) {
+  sum(x, ...)
+}
+
+yellow <- function(x = 0, ...) {
+  sum(x, -c(...))
+}
+
+pink <- function(x = 1, ...) {
+  prod(x, ...)
+}
+
+purple <- function(x = 1, ...){
+  prod(x, 1/c(...))
+}
+```
+
+## More complex operations
+
+The dartboard puzzle eventually evolves to maths beyond simple arithmetic,
+the bullseye will light up with one of the four colours and have one or more
+symbols inside of it. The first symbol you'll encounter is a square, then
+a diamond, then one to three wavy lines, and eventually combinations of these
+different symbols. You can learn about these operations from the materials in
+the grade six classroom.
+
+The colour of the bullseye indicates that the operations denoted by these
+symbols should be applied after that colour's stage of the calculation has been
+completed.
+
+### Square
+
+The square symbol, unsurprisingly, means we should square the number reached
+after the given calculation stage.
+
+```{r, square}
+square <- function(x = 1) {
+  x^2
+}
+```
+
+### Diamond
+
+The diamond symbol means you must reverse the number you have calculated, i.e
+21 becomes 12.
+
+In base R we can do this through a simple chain that converts the number to a
+character representation, splits it into a vector of the individual characters,
+reversing the order of the characters, pasting the characters together and then converting this back to a number.
+
+```{r, diamond}
+diamond <- function(x = 1) {
+  x |>
+    as.character() |>
+    strsplit(x = _, split = character()) |>
+    unlist() |>
+    rev() |>
+    paste0(collapse = "") |>
+    as.numeric()
+}
+```
+
+The `{stringi}` package also provides a function for reversing strings:
+`stringi::stri_reverse()`.
+
+```{r, stri_rev}
+diamond2 <- function(x) {
+    x |> stringi::stri_reverse() |> as.numeric()
+}
+```
